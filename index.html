@@ -100,6 +100,8 @@ main{padding:12px 14px;max-width:1100px;margin:0 auto}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding:12px 0 2px}
 input.nama{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
 .note{color:var(--mut);font-size:12px;margin-top:8px}
+.lanjut{display:block;width:100%;padding:12px;border-radius:999px;border:1px solid var(--line,#ccc);background:#fff;font-weight:700;font-size:15px;margin-top:8px}
+.hint{color:var(--mut);font-size:13px;margin-bottom:8px}
 .err{background:#fff2ee;color:var(--warn);padding:12px;border-radius:12px;margin:12px 0}
 .skel{height:230px;border-radius:16px;background:linear-gradient(90deg,var(--pink),#fff,var(--blue));background-size:200% 100%;animation:sk 1.4s infinite}
 @keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
@@ -325,14 +327,22 @@ function renderKeranjang() {
   const l = Object.keys(cart).map(item).filter(Boolean);
   if (!l.length) { $('#kIsi').innerHTML = '<div class="empty">Keranjang masih kosong.</div>'; return; }
   const t = l.reduce((a, x) => a + x.qty * x.h, 0);
-  $('#kIsi').innerHTML = l.map(x => {
+  $('#kIsi').innerHTML = '<div class="hint">Bisa tambah produk lain sebelum memesan.</div>' + l.map(x => {
     const a = esc(x.p.i).replace(/'/g, ''), v = esc(x.vr).replace(/\\/g, '\\\\').replace(/'/g, '&#39;');
     return '<div class="ci"><div class="t">' + esc(x.p.n) + (x.vr ? ' - ' + esc(x.vr) : '') + '<small>' + rp(x.h) + ' × ' + x.qty + ' = ' + rp(x.h * x.qty) + '</small></div>' +
       '<div class="step"><button onclick="ubah(\'' + a + '\',\'' + v + '\',-1)">−</button><span>' + x.qty + '</span><button onclick="ubah(\'' + a + '\',\'' + v + '\',1)">+</button></div></div>';
   }).join('') + '<div class="tot"><span>Total</span><span>' + rp(t) + '</span></div>' +
     '<input class="nama" id="kNama" maxlength="60" placeholder="Nama Anda (opsional)" value="' + esc(localStorage.getItem('kat_nama') || '') + '">' +
     '<button class="wa" onclick="kirimWA()">Pesan via WhatsApp</button>' +
+    '<button class="lanjut" onclick="lanjutBelanja()">+ Lanjut belanja</button>' +
     '<div class="note">Pesanan dikirim ke WhatsApp toko untuk dikonfirmasi. Harga dan stok dapat berubah sewaktu-waktu.</div>';
+}
+// "+ Lanjut belanja": tutup keranjang dan produk, kembali ke daftar produk (riwayat tombol kembali ikut dirapikan)
+function lanjutBelanja() {
+  const n = ovStack.length;
+  ['ovK', 'ovP', 'ovZ'].forEach(i => { const e = $('#' + i); if (e) e.classList.remove('on'); });
+  ovStack.length = 0;
+  if (n) { try { history.go(-n); } catch (e) {} }
 }
 function kirimWA() {
   const l = Object.keys(cart).map(item).filter(Boolean);
