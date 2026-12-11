@@ -271,9 +271,14 @@ function baris(p, vr, stok, harga) {
   const st = hab ? ' · <span class="habis">Habis</span>' : '';      // stok tidak ditampilkan; hanya penanda Habis
   const a = esc(p.i).replace(/'/g, ''), v = esc(vr).replace(/\\/g, '\\\\').replace(/'/g, '&#39;');
   const ctl = hab ? '' : n ? '<div class="step"><button onclick="ubah(\'' + a + '\',\'' + v + '\',-1)">−</button><span>' + n + '</span><button onclick="ubah(\'' + a + '\',\'' + v + '\',1)"' + (stok > 0 && n >= stok ? ' disabled' : '') + '>+</button></div>'
-    : '<div class="step"><button class="add" onclick="ubah(\'' + a + '\',\'' + v + '\',1)">+ Tambah</button></div>';
+    : '<div class="step"><button class="add" onclick="tambahLangsung(\'' + a + '\',\'' + v + '\')">+ Tambah</button></div>';
   const vf = vr && p.vf && p.vf[vr] ? '<img class="vf" loading="lazy" src="' + fotoUrl(p.vf[vr], 120) + '" alt="" onclick="fotoVarian(\'' + v + '\')">' : '';
   return '<div class="vr">' + vf + '<div class="t">' + (vr ? esc(vr) : esc(p.n)) + '<small>' + rp(harga) + st + '</small></div>' + ctl + '</div>';
+}
+// Tombol "+ Tambah": barang masuk keranjang lalu keranjang langsung terbuka (tanpa menutup produk dulu).
+function tambahLangsung(id, vr) {
+  ubah(id, vr, 1);
+  if (cart[kunci(id, vr)]) bukaKeranjang();      // tidak terbuka bila gagal (mis. stok habis)
 }
 function ubah(id, vr, d) {
   const p = byId[id]; if (!p) return;
